@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informatika 5-sinf | Kartalar va Test</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f5f5f0; color: #1a1a1a; }
+  
+  /* HEADER */
+  .header { background: #2c3e50; color: white; padding: 20px 24px; }
+  .header h1 { font-size: 20px; font-weight: 600; }
+  .header p { font-size: 13px; opacity: 0.75; margin-top: 4px; }
+  
+  /* NAV TABS */
+  .tabs { display: flex; background: white; border-bottom: 2px solid #e0e0e0; padding: 0 20px; }
+  .tab { padding: 14px 20px; cursor: pointer; font-size: 14px; font-weight: 500; color: #666; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
+  .tab.active { color: #2c3e50; border-bottom-color: #3498db; }
+  .tab:hover { color: #2c3e50; }
+  
+  /* MAIN CONTENT */
+  .content { display: none; padding: 20px; max-width: 900px; margin: 0 auto; }
+  .content.active { display: block; }
+
+  /* ========== KARTALAR ========== */
+  .module-selector { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .mod-btn { padding: 8px 14px; border: 1.5px solid #ddd; border-radius: 20px; cursor: pointer; font-size: 13px; background: white; color: #555; transition: all 0.2s; }
+  .mod-btn.active { background: #2c3e50; color: white; border-color: #2c3e50; }
+  
+  .card-area { perspective: 1000px; }
+  .flashcard { width: 100%; min-height: 220px; cursor: pointer; position: relative; transform-style: preserve-3d; transition: transform 0.5s; border-radius: 12px; margin-bottom: 16px; }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .card-face { position: absolute; width: 100%; min-height: 220px; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; backface-visibility: hidden; }
+  .card-front { background: linear-gradient(135deg, #2c3e50, #3498db); color: white; }
+  .card-back { background: white; border: 2px solid #3498db; color: #1a1a1a; transform: rotateY(180deg); }
+  .card-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; margin-bottom: 12px; }
+  .card-term { font-size: 22px; font-weight: 600; text-align: center; }
+  .card-def { font-size: 15px; text-align: center; line-height: 1.6; color: #333; }
+  .card-module-badge { font-size: 11px; background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 10px; margin-top: 10px; }
+  
+  .card-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .nav-btn { padding: 10px 20px; border: 1.5px solid #2c3e50; border-radius: 8px; cursor: pointer; background: white; color: #2c3e50; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+  .nav-btn:hover { background: #2c3e50; color: white; }
+  .card-counter { font-size: 14px; color: #666; }
+  .flip-hint { text-align: center; font-size: 12px; color: #999; margin-top: 6px; }
+
+  /* ========== TEST ========== */
+  .test-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .test-title { font-size: 18px; font-weight: 600; color: #2c3e50; }
+  .test-stats { display: flex; gap: 16px; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 700; color: #3498db; }
+  .stat-lbl { font-size: 11px; color: #888; }
+  
+  .progress-bar { width: 100%; height: 6px; background: #e0e0e0; border-radius: 3px; margin-bottom: 24px; }
+  .progress-fill { height: 100%; background: #3498db; border-radius: 3px; transition: width 0.3s; }
+  
+  .question-card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 16px; border: 1.5px solid #e8e8e8; }
+  .q-num { font-size: 12px; color: #999; margin-bottom: 8px; }
+  .q-text { font-size: 16px; font-weight: 500; color: #1a1a1a; margin-bottom: 18px; line-height: 1.5; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option { padding: 12px 16px; border: 1.5px solid #ddd; border-radius: 8px; cursor: pointer; font-size: 14px; transition: all 0.2s; background: white; text-align: left; }
+  .option:hover:not(.selected):not(.correct):not(.wrong) { border-color: #3498db; background: #f0f7ff; }
+  .option.selected { border-color: #3498db; background: #e8f4fd; }
+  .option.correct { border-color: #27ae60; background: #eafaf1; color: #1a6b3a; font-weight: 500; }
+  .option.wrong { border-color: #e74c3c; background: #fdecea; color: #922b21; }
+  
+  .explain-box { background: #f8f9fa; border-left: 4px solid #3498db; padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 13px; color: #555; margin-top: 12px; line-height: 1.6; display: none; }
+  .explain-box.show { display: block; }
+  
+  .test-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .btn-primary { padding: 12px 28px; background: #2c3e50; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 500; transition: all 0.2s; }
+  .btn-primary:hover { background: #3498db; }
+  .btn-secondary { padding: 12px 28px; background: white; color: #2c3e50; border: 2px solid #2c3e50; border-radius: 8px; cursor: pointer; font-size: 15px; transition: all 0.2s; }
+  .btn-secondary:hover { background: #2c3e50; color: white; }
+  
+  /* RESULT */
+  .result-box { text-align: center; padding: 40px 20px; background: white; border-radius: 16px; }
+  .result-circle { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; margin: 0 auto 20px; }
+  .result-score { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .result-msg { font-size: 16px; color: #555; margin-bottom: 24px; }
+  .result-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 360px; margin: 0 auto 24px; }
+  .rb-card { padding: 12px; border-radius: 10px; }
+  .rb-card.correct { background: #eafaf1; color: #1a6b3a; }
+  .rb-card.wrong { background: #fdecea; color: #922b21; }
+  .rb-card.skip { background: #f8f9fa; color: #555; }
+  .rb-num { font-size: 24px; font-weight: 700; }
+  .rb-lbl { font-size: 12px; }
+
+  /* GLOSSARY */
+  .gloss-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .gloss-card { background: white; border-radius: 10px; padding: 14px; border: 1px solid #e8e8e8; }
+  .gloss-term { font-size: 14px; font-weight: 600; color: #2c3e50; margin-bottom: 4px; }
+  .gloss-def { font-size: 13px; color: #555; line-height: 1.5; }
+  .gloss-search { width: 100%; padding: 10px 14px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 14px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📚 Informatika 5-sinf — O'quv Markazi</h1>
+  <p>IIV Akademik Litseyi kirish imtihoniga tayyorgarlik | 6 modul · 60 kartа · 60 test savoli</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('cards')">🃏 O'quv Kartalar</div>
+  <div class="tab" onclick="showTab('test')">✏️ Test (60 savol)</div>
+  <div class="tab" onclick="showTab('glossary')">📖 Glossariy</div>
+</div>
+
+<!-- CARDS TAB -->
+<div id="cards" class="content active">
+  <div class="module-selector" id="modSelector"></div>
+  <div class="card-area">
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="card-face card-front">
+        <div class="card-label">ATAMA / TUSHUNCHA</div>
+        <div class="card-term" id="cardTerm">...</div>
+        <div class="card-module-badge" id="cardMod"></div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-label">TA'RIF</div>
+        <div class="card-def" id="cardDef">...</div>
+      </div>
+    </div>
+    <p class="flip-hint">👆 Karta ustiga bosing — ta'rifni ko'ring</p>
+  </div>
+  <div class="card-controls">
+    <button class="nav-btn" onclick="prevCard()">← Oldingi</button>
+    <span class="card-counter" id="cardCounter">1 / 60</span>
+    <button class="nav-btn" onclick="nextCard()">Keyingi →</button>
+  </div>
+</div>
+
+<!-- TEST TAB -->
+<div id="test" class="content">
+  <div id="testView">
+    <div class="test-header">
+      <div class="test-title">Informatika 5-sinf — Test</div>
+      <div class="test-stats">
+        <div class="stat"><div class="stat-num" id="statCorrect">0</div><div class="stat-lbl">To'g'ri</div></div>
+        <div class="stat"><div class="stat-num" id="statWrong" style="color:#e74c3c">0</div><div class="stat-lbl">Noto'g'ri</div></div>
+        <div class="stat"><div class="stat-num" id="statLeft" style="color:#f39c12">60</div><div class="stat-lbl">Qoldi</div></div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div id="questionArea"></div>
+    <div class="test-actions">
+      <button class="btn-secondary" onclick="resetTest()">🔄 Testni qayta boshlash</button>
+      <button class="btn-primary" onclick="showResult()">📊 Natijani ko'rish</button>
+    </div>
+  </div>
+  <div id="resultView" style="display:none"></div>
+</div>
+
+<!-- GLOSSARY TAB -->
+<div id="glossary" class="content">
+  <input type="text" class="gloss-search" placeholder="🔍 Atama qidirish..." oninput="filterGloss(this.value)">
+  <div class="gloss-grid" id="glossGrid"></div>
+</div>
+
+<script>
+// ================= DATA =================
+const modules = [
+  { id: 0, name: "Barchasi", color: "#2c3e50" },
+  { id: 1, name: "1. Matnli hujjat", color: "#8e44ad" },
+  { id: 2, name: "2. Tasvirlar", color: "#2980b9" },
+  { id: 3, name: "3. Diagrammalar", color: "#27ae60" },
+  { id: 4, name: "4. Dasturlash", color: "#e67e22" },
+  { id: 5, name: "5. Qidiruv", color: "#c0392b" },
+  { id: 6, name: "6. Elektron pochta", color: "#16a085" },
+];
+
+const cards = [
+  // MODUL 1 — MATNLI HUJJAT
+  { mod:1, term:"Matn bilan ishlash (Word processing)", def:"Matn yozish, o'zgartirish va formatlash jarayoni. Microsoft Word dasturi bunga misol." },
+  { mod:1, term:"Kursor", def:"Matnni qayerga kiritish kerakligini ko'rsatib turuvchi ekrandagi miltillovchi chiziq (marker)." },
+  { mod:1, term:"Belgilash (Select)", def:"Matn yoki ob'ektni keyingi amallar (nusxa, o'chirish, formatlash) uchun ajratib olish." },
+  { mod:1, term:"Klaviatura (Keyboard)", def:"Harflar, raqamlar va belgilar kiritish uchun ishlatiladigan asosiy kiritish qurilmasi." },
+  { mod:1, term:"Caps Lock", def:"Barcha harflarni bosh (katta) harf bilan yozilishini yoqib/o'chirib qo'yuvchi klaviatura tugmasi." },
+  { mod:1, term:"Saqlash (Save)", def:"Hujjatni kompyuter xotirasiga yozib qo'yish amali. Ctrl+S tugmalar birikmasi ishlatiladi." },
+  { mod:1, term:"Fayl nomi (File name)", def:"Hujjatni kompyuterde saqlanayotganda beriladigan noyob nom." },
+  { mod:1, term:"Tahrirlash (Edit)", def:"Mavjud matn yoki rasmga o'zgartirishlar kiritish jarayoni." },
+  { mod:1, term:"Nusxa olish (Copy)", def:"Tanlangan matn yoki rasmni clipboard (xotira buferi)ga saqlab olish — asl nusxasi qoladi." },
+  { mod:1, term:"Qirqib olish (Cut)", def:"Tanlangan elementni o'chirib, clipboardga ko'chirish — asl joydan o'chiriladi." },
+  { mod:1, term:"Joylash (Paste)", def:"Clipboard'dagi elementni kerakli joyga qo'yish amali." },
+  
+  // MODUL 2 — TASVIRLAR
+  { mod:2, term:"Grafika (Graphics)", def:"Kompyuterlar yordamida yaratilgan tasvirlar va vizual materiallar." },
+  { mod:2, term:"Microsoft Paint", def:"Windows tizimida o'rnatilgan grafik materiallar yaratish va tahrirlash dasturi." },
+  { mod:2, term:"Kanvas (Canvas)", def:"Paint dasturida chizish uchun mo'ljallangan oq (bo'sh) ish maydoni — qog'ozga o'xshaydi." },
+  { mod:2, term:"Line (Chiziq) vositasi", def:"To'g'ri chiziqlar chizish uchun ishlatiladigan Paint dasturining asosiy vositasi." },
+  { mod:2, term:"Brush (Mo'yqalam) vositasi", def:"Erkin chiziq va naqshlar chizish uchun ishlatiladigan to'r ko'rinishidagi vosita." },
+  { mod:2, term:"Shape (Shakl) vositasi", def:"Aylana, to'rtburchak, uchburchak kabi geometrik shakllar chizish uchun vosita." },
+  { mod:2, term:"Fill (To'ldirish) vositasi", def:"Yopiq shakl yoki maydoni bir xil rang bilan to'ldiruvchi vosita (Paint'da chelak belgisi)." },
+  { mod:2, term:"BMP fayl formati", def:"Windows kompyuterlarida keng tarqalgan rasm fayli formati (Bitmap Image)." },
+  { mod:2, term:"Save As (Boshqa nom bilan saqlash)", def:"Hujjatni yangi nom yoki yangi formatda saqlash amali." },
+  { mod:2, term:"Ikonka", def:"Dastur yoki amalni ifodalovchi kichik belgi/rasm — bosib ishga tushirish mumkin." },
+  
+  // MODUL 3 — DIAGRAMMALAR
+  { mod:3, term:"Diagramma", def:"Raqamli ma'lumotlarni vizual tarzda ko'rsatuvchi grafik tasvir turi." },
+  { mod:3, term:"Ustunli diagramma (Bar chart)", def:"Ma'lumotlarni vertikal ustunlar bilan ko'rsatuvchi diagramma turi — elementlar sonini taqqoslaydi." },
+  { mod:3, term:"Doiraviy diagramma (Pie chart)", def:"Butun miqdorni bo'laklarga bo'lib ko'rsatuvchi aylana shaklidagi diagramma." },
+  { mod:3, term:"Microsoft Excel", def:"Ma'lumotlar bilan ishlash, jadval tuzish va diagramma yasash uchun ishlatiladigan dastur." },
+  { mod:3, term:"Axborot (Data)", def:"Biror narsa yoki shaxs haqidagi faktlar majmui. Kontekstsiz ma'nosiz bo'ladi." },
+  { mod:3, term:"Vertikal o'q (Y-o'q)", def:"Diagrammada pastdan yuqoriga yo'nalgan o'q — odatda miqdorni ko'rsatadi." },
+  { mod:3, term:"Gorizontal o'q (X-o'q)", def:"Diagrammada chapdan o'ngga yo'nalgan o'q — odatda kategoriyalarni ko'rsatadi." },
+  { mod:3, term:"Katak (Cell / Yacheyka)", def:"Elektron jadvaldagi bitta to'rtburchak maydoni — ma'lumot kiritiladigan joy." },
+  { mod:3, term:"Tasniflash (Sort)", def:"Ma'lumotlarni ma'lum tartibda (o'sish, kamayish, alifbo) guruhlash yoki saralash." },
+  { mod:3, term:"Xulosa (Conclusion)", def:"Ma'lumotlardan foydalanib chiqarilgan qaror yoki bayonot." },
+  
+  // MODUL 4 — DASTURLASH
+  { mod:4, term:"Algoritm", def:"Biror vazifani bajarish uchun zarur bo'lgan ko'rsatmalarning aniq ketma-ketligi." },
+  { mod:4, term:"Dastur (Program)", def:"Kompyuterga nima qilish kerakligini aytuvchi ko'rsatmalar yig'indisi." },
+  { mod:4, term:"Scratch", def:"Blok asosidagi vizual dasturlash muhiti — ko'rsatmalarni bloklar bilan yig'ib dastur yaratiladi." },
+  { mod:4, term:"Sprayt", def:"Scratch dasturida harakatlantirib boshqarish mumkin bo'lgan rasm/belgi." },
+  { mod:4, term:"Debaglash (Debugging)", def:"Dasturda xatolarni topish va ularni tuzatish jarayoni." },
+  { mod:4, term:"Ketma-ketlik (Sequence)", def:"Vazifalarni bajarish yoki muammoni yechish uchun amal qilinadigan tartibli ko'rsatmalar zanjiri." },
+  { mod:4, term:"Kod bloklar", def:"Scratch dasturida ilova yaratish uchun ishlatiladigan, bir-biriga biriktirib boshqariladigan bloklar." },
+  { mod:4, term:"90 daraja burilish", def:"Ob'ektni chorak aylana (to'g'ri burchak) miqdorida burish. Scratch'da 'turn 90 degrees'." },
+  { mod:4, term:"Buyruq (Command)", def:"Foydalanuvchi tomonidan kompyuterga beriladigan ko'rsatma — tugma bosish yoki matn kiritish orqali." },
+  
+  // MODUL 5 — QIDIRUV
+  { mod:5, term:"Veb-brauzer", def:"Veb-sahifalarni yuklab ochib ko'rsatuvchi dastur. Misol: Google Chrome, Firefox." },
+  { mod:5, term:"Qidiruv tizimi", def:"Internet tarmog'idan ma'lumot topish uchun ishlatiladigan xizmat. Misol: Google, Bing." },
+  { mod:5, term:"WWW (Butunjahon internet tarmog'i)", def:"Internet orqali kirish mumkin bo'lgan barcha veb-sahifalar to'plami (World Wide Web)." },
+  { mod:5, term:"Kalit so'z (Keyword)", def:"Qidiruv tizimida ma'lumot topish uchun kiritiladigan muhim so'z yoki ibora." },
+  { mod:5, term:"Qidiruv natijalari", def:"Qidiruv tizimi tomonidan kalit so'zga mos topilgan sahifalarga havolalar ro'yxati." },
+  { mod:5, term:"Elektron xavfsizlik (E-safety)", def:"Internetdan foydalanayotganda xavfsiz bo'lish qoidalari va ehtiyot choralari." },
+  { mod:5, term:"Ortga tugmasi (Back button)", def:"Brauzerda oldingi ko'rilgan sahifaga qaytish imkonini beruvchi tugma." },
+  { mod:5, term:"Yangilash tugmasi (Reload)", def:"Hozirgi sahifani qayta yuklash — to'liq yuklanmagan sahifalarda foydali." },
+  { mod:5, term:"URL (Veb-manzil)", def:"Veb-sahifaning internetdagi noyob manzili. Misol: www.google.com." },
+  { mod:5, term:"Ma'lumot (Information)", def:"Biror narsa yoki shaxs haqida o'rganish mumkin bo'lgan faktlar." },
+  
+  // MODUL 6 — ELEKTRON POCHTA
+  { mod:6, term:"Email (Elektron pochta)", def:"Internet orqali yuboriluvchi va qabul qilinuvchi elektron xabar." },
+  { mod:6, term:"Email manzili", def:"Har bir email foydalanuvchisining noyob (betakror) manzili. Misol: ism@gmail.com" },
+  { mod:6, term:"@ (Et belgisi)", def:"Email manzilida foydalanuvchi nomini provayderdan ajratuvchi belgi — 'da' degan ma'noni bildiradi." },
+  { mod:6, term:"Gmail", def:"Google kompaniyasining bepul elektron pochta xizmati va provayderlaridan biri." },
+  { mod:6, term:"Akkaunt (Account)", def:"Email xizmatiga kirish imkonini beruvchi shaxsiy hisob — login va parol orqali kiriladi." },
+  { mod:6, term:"Email provayder", def:"Email manzil va xizmat taqdim etuvchi kompaniya (Gmail, Outlook kabi)." },
+  { mod:6, term:"Address book (Manzillar kitobi)", def:"Email akkauntda saqlangan odamlarning ismlari va email manzillari ro'yxati." },
+  { mod:6, term:"Qayta jo'natish (Forward)", def:"Qabul qilingan xatni boshqa odamga yo'naltirish (ulashish)." },
+  { mod:6, term:"Javob berish (Reply)", def:"Kelgan xatga javob yozib yuborish — manzil avtomatik to'ldiriladi." },
+  { mod:6, term:"Spam / Keraksiz xat", def:"Ko'pincha reklama yoki zararli maqsadda yuborilgan keraksiz elektron xatlar." },
+  { mod:6, term:"Betakror (Unique)", def:"Takrorlanmas xususiyatga ega narsa. Email manzillar betakror — ikkita bir xil bo'lmaydi." },
+];
+
+const testQuestions = [
+  // MODUL 1
+  { mod:1, q:"Microsoft Word dasturi asosan qaysi maqsadda ishlatiladi?", opts:["Rasm chizish uchun","Matn yozish va tahrirlash uchun","Dasturlash uchun","Qidiruv uchun"], ans:1, exp:"Microsoft Word — matnli hujjatlar yaratish va tahrirlash uchun mo'ljallangan dastur." },
+  { mod:1, q:"Matnda kursor nima vazifasini bajaradi?", opts:["Rasmlarni ko'rsatadi","Matnni qayerga kiritish kerakligini ko'rsatadi","Klaviaturani boshqaradi","Faylni saqlaydi"], ans:1, exp:"Kursor — matn kiritiladigan joyni ko'rsatuvchi miltillovchi chiziq." },
+  { mod:1, q:"Caps Lock tugmasi nimaga xizmat qiladi?", opts:["Fayl ochish uchun","Barcha harflarni bosh (katta) qilib yozish uchun","O'chirish uchun","Nusxa olish uchun"], ans:1, exp:"Caps Lock faol bo'lganda barcha harflar katta harf bilan yoziladi." },
+  { mod:1, q:"Hujjatni saqlash uchun qaysi klaviatura birikmasi ishlatiladi?", opts:["Ctrl+C","Ctrl+V","Ctrl+S","Ctrl+Z"], ans:2, exp:"Ctrl+S — 'Save' (saqlash) amaliga mos keluvchi klaviatura birikmasi." },
+  { mod:1, q:"'Cut' (Qirqib olish) va 'Copy' (Nusxa olish) amallarining farqi nima?", opts:["Farqi yo'q","Cut aslini o'chiradi, Copy o'chirmaydi","Copy aslini o'chiradi, Cut o'chirmaydi","Ikkalasi ham o'chiradi"], ans:1, exp:"Cut (Ctrl+X) elementni o'chirib ko'chiradi. Copy (Ctrl+C) esa aslini saqlab nusxa oladi." },
+  { mod:1, q:"Belgilash (Select all) amali uchun qaysi tugma birikmasi ishlatiladi?", opts:["Ctrl+A","Ctrl+B","Ctrl+P","Ctrl+Z"], ans:0, exp:"Ctrl+A barcha matnni yoki elementlarni tanlaydi (Select All)." },
+  { mod:1, q:"Clipboard (Xotira buferi) nima?", opts:["Kompyuterning asosiy xotirasi","Nusxa olingan matnni vaqtincha saqlaydigan joy","Fayllarni saqlash papkasi","Tasvirlarni ko'rsatuvchi joy"], ans:1, exp:"Clipboard — Nusxa olish (Copy) yoki Qirqib olish (Cut) qilinganda element vaqtincha saqlanadigan xotira." },
+  { mod:1, q:"Word processing (Matn bilan ishlash) deganda nimani tushunasiz?", opts:["Raqamli hisob-kitob","Matn yozish, o'zgartirish va formatlash","Grafik yaratish","Internet qidirish"], ans:1, exp:"Word processing — matn kiritish, tahrirlash va formatlash jarayoni." },
+  { mod:1, q:"Hujjatda imloviy xatolarni aniqlash uchun qaysi funksiyadan foydalaniladi?", opts:["Find & Replace","Spell Check (Imlo tekshiruvi)","AutoSave","Print Preview"], ans:1, exp:"Spell Check funksiyasi yozuvdagi xatolarni avtomatik aniqlaydi va to'g'irlashni taklif qiladi." },
+  { mod:1, q:"'Bold' (Qalin) matn formati uchun qaysi tugma birikmasi ishlatiladi?", opts:["Ctrl+I","Ctrl+U","Ctrl+B","Ctrl+T"], ans:2, exp:"Ctrl+B — Bold, ya'ni matnni qalin (yo'g'on) qilib ko'rsatish formati." },
+  
+  // MODUL 2
+  { mod:2, q:"Microsoft Paint dasturida chizish maydoni qanday ataladi?", opts:["Toolbar","Kanvas (Canvas)","Menyu","Fon"], ans:1, exp:"Kanvas — Paint dasturida chizish uchun mo'ljallangan oq bo'sh maydon (qog'oz o'rnida)." },
+  { mod:2, q:"Paint dasturida to'rtburchak yoki aylana chizish uchun qaysi vosita ishlatiladi?", opts:["Line vositasi","Brush vositasi","Shape vositasi","Fill vositasi"], ans:2, exp:"Shape vositasi geometrik shakllar (to'rtburchak, aylana, uchburchak) chizish uchun mo'ljallangan." },
+  { mod:2, q:"BMP fayl formati nima?", opts:["Audio fayli","Bitmap rasm fayli formati","Video formati","Matn fayli"], ans:1, exp:"BMP (Bitmap) — Windows kompyuterlarida keng qo'llaniladigan rasm fayli formati." },
+  { mod:2, q:"'Fill' (To'ldirish) vositasi nimaga xizmat qiladi?", opts:["Shakllar chizishga","Yopiq maydoni bir rang bilan to'ldirishga","Rasmni saqlashga","Matnni tahrirlashga"], ans:1, exp:"Fill vositasi (chelak belgisi) — yopiq shakl yoki maydonni tanlab olingan rang bilan to'ldiradi." },
+  { mod:2, q:"'Save As' (Boshqa nom bilan saqlash) buyrug'i nimaga kerak?", opts:["Hujjatni o'chirishga","Hujjatni yangi nom yoki boshqa formatda saqlashga","Hujjatni chop etishga","Hujjatni ochishga"], ans:1, exp:"'Save As' — mavjud faylni yangi nom bilan yoki boshqa formatda saqlab qolish imkonini beradi." },
+  { mod:2, q:"Grafika (Graphics) atamasi nimani anglatadi?", opts:["Kompyuterda yaratilgan tasvirlar","Internet saytlar","Dasturlash tillari","Matnli hujjatlar"], ans:0, exp:"Grafika — kompyuterlar yordamida yaratilgan barcha vizual tasvirlar va materiallar." },
+  { mod:2, q:"Paint dasturida erkin chiziq chizish uchun qaysi vosita ishlatiladi?", opts:["Shape","Fill","Brush (Mo'yqalam)","Select"], ans:2, exp:"Brush (Mo'yqalam) vositasi — erkin va murakkab chiziqlar hamda naqshlar chizishga mo'ljallangan." },
+  { mod:2, q:"Rasmning bir qismini o'chirish uchun qaysi vositadan foydalaniladi?", opts:["Eraser (O'chirg'ich)","Fill","Brush","Line"], ans:0, exp:"Eraser (O'chirg'ich) vositasi — rasm yoki chiziqning kerakmas qismini o'chirib tashlaydi." },
+  
+  // MODUL 3
+  { mod:3, q:"Diagramma nima?", opts:["Matnli hujjat","Raqamli ma'lumotlarni vizual ko'rsatuvchi grafik","Dasturlash tili","Qidiruv natijalari"], ans:1, exp:"Diagramma — murakkab raqamli ma'lumotlarni oson tushunish uchun vizual tarzda ko'rsatuvchi grafik." },
+  { mod:3, q:"Doiraviy diagramma (Pie chart) qaysi turdagi ma'lumotlarni ko'rsatishga mos?", opts:["Vaqt o'zgarishlarini","Butun miqdorning qismlarini (foizlarini)","Ko'p o'lchovli ma'lumotlarni","Tarmoq strukturasini"], ans:1, exp:"Doiraviy diagramma — bir butunni ulushlarга bo'lib ko'rsatish uchun eng qulay diagramma turi." },
+  { mod:3, q:"Microsoft Excel dasturi asosan qaysi maqsadda ishlatiladi?", opts:["Rasm chizish","Ma'lumotlar bilan ishlash, jadval va diagramma yaratish","Dasturlash","Video montaj"], ans:1, exp:"Excel — elektron jadvallar yaratish, hisob-kitob qilish va diagramma yasash dasturi." },
+  { mod:3, q:"Elektron jadvaldagi 'katak' (cell) nima?", opts:["Ustun sarlavhasi","Bitta to'rtburchak maydon — ma'lumot kiritiladigan joy","Diagramma o'qi","Fayl nomi"], ans:1, exp:"Katak (Cell) — elektron jadvaldagi bitta to'rtburchak, ma'lumot saqlanadigan asosiy birlik." },
+  { mod:3, q:"Vertikal o'q (Y-o'q) diagrammada odatda nimani ko'rsatadi?", opts:["Vaqtni","Nomlarni","Miqdor/sonni","Rangni"], ans:2, exp:"Vertikal o'q (Y-o'q) — odatda miqdorni, sonni yoki qiymatni ko'rsatadi." },
+  { mod:3, q:"Ustunli diagrammada (Bar chart) ustunlar nimani ifodalaydi?", opts:["Ranglarni","Turli kategoriyalardagi miqdorlarni","Vaqtni","Foydalanuvchilarni"], ans:1, exp:"Har bir ustun ma'lum bir kategoriyaning miqdorini ko'rsatadi — balandligi qiymatga to'g'ri keladi." },
+  { mod:3, q:"'Axborot' (Data) va 'Ma'lumot' (Information) orasidagi farq nima?", opts:["Farqi yo'q","Data kontekstsiz faktlar, Information tahlil qilingan va ma'noli","Information kompyuterlarda saqlanadi","Data faqat raqamlardan iborat"], ans:1, exp:"Data — xom faktlar, Information esa o'sha faktlar tahlil qilinib mazmun kasb etgandan so'ng hosil bo'ladi." },
+  { mod:3, q:"Diagrammadan qanday xulosa chiqarish mumkin?", opts:["Faqat sanalarni aniqlash","Ma'lumotlar asosida qarorlar qabul qilish","Faqat ranglarni taqqoslash","Faqat sonlarni yig'ish"], ans:1, exp:"Xulosa — diagrammadagi ma'lumotlarni tahlil qilib, mantiqiy qaror yoki bayonot chiqarish." },
+  
+  // MODUL 4
+  { mod:4, q:"Algoritm nima?", opts:["Kompyuter dasturi nomi","Biror vazifani bajarish uchun ko'rsatmalarning aniq ketma-ketligi","Tasvirlar yaratish usuli","Qidiruv tizimi turi"], ans:1, exp:"Algoritm — muammoni yechish yoki vazifani bajarish uchun aniq, tartibli ko'rsatmalar to'plami." },
+  { mod:4, q:"Scratch dasturi nima maqsadda ishlatiladi?", opts:["Matn tahrirlash","Blok asosidagi vizual dasturlash","Diagramma yaratish","Qidiruv tizimi"], ans:1, exp:"Scratch — bloklar yordamida dastur tuziladigan, bolalarga mo'ljallangan vizual dasturlash muhiti." },
+  { mod:4, q:"'Debaglash' (Debugging) jarayoni nimani anglatadi?", opts:["Yangi dastur yaratish","Dasturlashda xatolarni topish va tuzatish","Dasturni o'chirish","Dasturni saqlab qo'yish"], ans:1, exp:"Debug — dastur kodidagi mantiqiy yoki texnik xatolarni aniqlash va bartaraf etish jarayoni." },
+  { mod:4, q:"Scratch dasturida 'Sprayt' nima?", opts:["Dastur kodi","Harakatlantirib boshqariladigan rasm/belgi","Kod bloki","Sahna foni"], ans:1, exp:"Sprayt — Scratch da dastur orqali harakatlantiriluvchi ob'ekt (rasm yoki belgi)." },
+  { mod:4, q:"Dasturlashda 'ketma-ketlik' (Sequence) nimani anglatadi?", opts:["Ko'rsatmalarning tartibsiz to'plami","Ko'rsatmalarni ma'lum tartibda birma-bir bajarish","Cheksiz takrorlanuvchi jarayon","Bir nechta holat tekshiruvi"], ans:1, exp:"Ketma-ketlik — dastur ko'rsatmalarining belgilangan tartibda, birma-bir bajarilishi." },
+  { mod:4, q:"Scratch'da spraytni 90 daraja burish qanday harakat hosil qiladi?", opts:["To'liq aylana","Yarim aylana","Chorak aylana (to'g'ri burchak)","Salgina burilish"], ans:2, exp:"90 daraja = 1/4 aylana = to'g'ri burchak. Sprayt 90 daraja burish bilan 90° ga burилади." },
+  { mod:4, q:"Scratch'da 'Repeat' (Takrorlash) bloki nimaga xizmat qiladi?", opts:["Dasturni to'xtatishga","Bir amalni ma'lum marta takrorlashga","Spraytni o'chirishga","Ovoz qo'shishga"], ans:1, exp:"Repeat bloki — ko'rsatmalar guruhini belgilangan marta avtomatik takrorlab bajaradi." },
+  
+  // MODUL 5
+  { mod:5, q:"Veb-brauzer nima?", opts:["Qidiruv tizimi","Veb-sahifalarni yuklab ochib ko'rsatuvchi dastur","Internet ta'minlovchi","Email xizmati"], ans:1, exp:"Veb-brauzer (Chrome, Firefox) — veb-sahifalarni tarjima qilib ko'rsatuvchi dasturiy vosita." },
+  { mod:5, q:"Qidiruv tizimi (Search engine) nima?", opts:["Veb-sahifa ko'rish dasturi","Internet orqali ma'lumot topish uchun xizmat","Email pochta","Grafik dastur"], ans:1, exp:"Qidiruv tizimi (Google, Bing) — internet tarmog'idan kalit so'zlar orqali ma'lumot izlash xizmati." },
+  { mod:5, q:"WWW nimaning qisqartmasi?", opts:["Wide Web World","World Wide Web","World Web Works","Wide World Web"], ans:1, exp:"WWW — World Wide Web, ya'ni Butunjahon internet tarmog'i (barcha veb-sahifalar to'plami)." },
+  { mod:5, q:"Internetdan foydalanishda xavfsiz bo'lish qoidalari qanday ataladi?", opts:["E-commerce","E-learning","E-safety (Elektron xavfsizlik)","E-mail"], ans:2, exp:"E-safety — internetda shaxsiy ma'lumotlarni himoya qilish va xavfsiz foydalanish qoidalari." },
+  { mod:5, q:"Qidiruv tizimidan samarali foydalanish uchun nima ishlatiladi?", opts:["Uzoq gaplar","Kalit so'zlar (Keywords)","Raqamlar","Belgili harflar"], ans:1, exp:"Kalit so'zlar — qidiruv tizimiga eng to'g'ri va aniq natija olish uchun kiritiladigan muhim so'zlar." },
+  { mod:5, q:"Brauzerda 'Ortga' (Back) tugmasi nimaga xizmat qiladi?", opts:["Sahifani yopishga","Oldingi ko'rilgan sahifaga qaytishga","Yangi sahifa ochishga","Sahifani saqlashga"], ans:1, exp:"'Ortga' tugmasi — brauzer tarixida oldingi ko'rilgan sahifaga qaytish imkonini beradi." },
+  { mod:5, q:"URL (veb-manzil) nima?", opts:["Qidiruv so'zi","Veb-sahifaning internetdagi noyob manzili","Email manzili","IP-manzil"], ans:1, exp:"URL — veb-sahifaning internetdagi aniq manzili (masalan, www.google.com)." },
+  { mod:5, q:"Internetda qidiruv qilayotganda qaysi xavfdan ehtiyot bo'lish kerak?", opts:["Juda ko'p natija chiqishi","Zararli yoki noto'g'ri ma'lumotlarga duch kelish","Internet tezligi sustligi","Kompyuter xotirasi yetishmasligi"], ans:1, exp:"Internet zararli, noto'g'ri yoki noqonuniy materiallar ham bo'lishi mumkin — ehtiyotkorlik zarur." },
+  
+  // MODUL 6
+  { mod:6, q:"Email manzilida '@' belgisi nimani anglatadi?", opts:["Yulduzcha","'Da' degan ma'noni bildiradi (foydalanuvchini provayderdan ajratadi)","Savol belgisi","Raqam belgisi"], ans:1, exp:"@ belgisi email manzilida foydalanuvchi nomini provayder nomidan ajratib turadi (masalan, ism@gmail.com)." },
+  { mod:6, q:"Gmail nima?", opts:["Microsoft'ning email xizmati","Google'ning bepul elektron pochta xizmati","Yahoo'ning xizmati","Apple'ning xizmati"], ans:1, exp:"Gmail — Google kompaniyasining bepul elektron pochta xizmati va provayderi." },
+  { mod:6, q:"Email akkaunt nima?", opts:["Kompyuter nomi","Email xizmatiga kirish uchun shaxsiy hisob","Internet provayder","Brauzер nomi"], ans:1, exp:"Akkaunt — email xizmatida ro'yxatdan o'tib yaratilgan, login va parol orqali kiriladigan shaxsiy hisob." },
+  { mod:6, q:"'Address book' (Manzillar kitobi) nimaga xizmat qiladi?", opts:["Jismoniy manzillarni saqlashga","Email akkauntda odamlar manzillarini saqlashga","Xatlarni o'chirishga","Spam xatlarni filtrlashga"], ans:1, exp:"Address book — email akkauntdagi kontaktlar ro'yxati: odamlarning ismi va email manzillari saqlanadi." },
+  { mod:6, q:"'Reply' (Javob berish) va 'Forward' (Qayta jo'natish) farqi nima?", opts:["Farqi yo'q","Reply xat yuborganiga javob qaytaradi, Forward esa boshqa odamga yo'naltiradi","Forward xat yuborganiga javob qaytaradi","Ikkalasi ham yangi xat yaratadi"], ans:1, exp:"Reply — xat yuborganga javob. Forward — qabul qilingan xatni boshqa odamga yuborish." },
+  { mod:6, q:"Email manzili nima uchun betakror (unique) bo'lishi kerak?", opts:["Xavfsizlik uchun","Chunki ikkita bir xil manzil bo'lsa, xatlar noto'g'ri odamga ketishi mumkin","Tezlik uchun","Dizayn uchun"], ans:1, exp:"Har bir email manzil noyob — bir xil manzil bo'lsa, xatlar noto'g'ri odamga borishi mumkin edi." },
+  { mod:6, q:"Elektron pochta birinchi marta qachon va qaerda ishlatilgan?", opts:["1990-yilda Yaponiyada","1960-yilda AQSh universitetida","1980-yilda Yevropada","2000-yilda internetda"], ans:1, exp:"Elektron pochta birinchi marta 1960-yilda AQSh universitetida ishlatilgan." },
+  { mod:6, q:"Email manzilining ko'k qismida (@ dan keyin) nima yoziladi?", opts:["Foydalanuvchi nomi","Email provayderi nomi (masalan: gmail.com)","Parol","Ro'yxatdan o'tish sanasi"], ans:1, exp:"@ dan keyin email provayderi domenи yoziladi (gmail.com, yahoo.com va h.k.)." },
+  
+  // UMUMIY SAVOLLAR
+  { mod:0, q:"Kompyuterning asosiy qurilmalaridan biri — sichqoncha nimaga xizmat qiladi?", opts:["Matn kiritishga","Ekrandagi ko'rsatkichni boshqarishga","Tovush chiqarishga","Rasm chop etishga"], ans:1, exp:"Sichqoncha — ekrandagi ko'rsatkichni harakatlantirish va bosish orqali kompyuterni boshqarish qurilmasi." },
+  { mod:0, q:"Kompyuter dasturlari boshqacha nima deb ataladi?", opts:["Hardware","Software (Dasturiy ta'minot)","Monitor","Processor"], ans:1, exp:"Software (Dasturiy ta'minot) — kompyuterdagi dasturlar va ilovalar umumiy nomi." },
+  { mod:0, q:"'Drag and Drop' amali nimani anglatadi?", opts:["Ikki marta bosish","Ob'ektni bir joydan olib boshqa joyga sudrab ko'chirish","O'ng tugmani bosish","Sahifani aylantirish"], ans:1, exp:"Drag and Drop — ob'ekt ustiga bosilgan holda sichqoncha bilan boshqa joyga sudrab qo'yish amali." },
+  { mod:0, q:"'Double click' (Ikki marta bosish) odatda nimani amalga oshiradi?", opts:["Faylni o'chiradi","Faylni ochadi yoki dasturni ishga tushiradi","Faylni saqlaydi","Faylni ko'chiradi"], ans:1, exp:"Ikki marta bosish (Double click) — fayl yoki dasturni ochish/ishga tushirishning standart usuli." },
+  { mod:0, q:"Kompyuter xotirasi (Storage) nimaga xizmat qiladi?", opts:["Tasvirlarni ko'rsatishga","Ma'lumotlarni doimiy ravishda saqlashga","Tovush chiqarishga","Internet ulanishiga"], ans:1, exp:"Kompyuter xotirasi (HDD/SSD) — ma'lumotlar va dasturlarni doimiy saqlash uchun qurilma." },
+  { mod:0, q:"'Bulutli xotira' (Cloud storage) nima?", opts:["Kompyuterdagi qattiq disk","Internet orqali ma'lumotlarni saqlash xizmati","USB flesh karta","DVD disk"], ans:1, exp:"Bulutli xotira — ma'lumotlarni internet orqali masofaviy serverda saqlash. Istalgan joydan kiriladi." },
+];
+
+// ================= STATE =================
+let currentMod = 0;
+let filteredCards = [...cards];
+let cardIdx = 0;
+let answers = new Array(testQuestions.length).fill(null);
+let statC = 0, statW = 0;
+
+// ================= CARDS =================
+function buildModSelector() {
+  const el = document.getElementById("modSelector");
+  modules.forEach(m => {
+    const btn = document.createElement("button");
+    btn.className = "mod-btn" + (m.id === 0 ? " active" : "");
+    btn.textContent = m.name;
+    btn.onclick = () => selectMod(m.id);
+    el.appendChild(btn);
+  });
+}
+
+function selectMod(id) {
+  currentMod = id;
+  document.querySelectorAll(".mod-btn").forEach((b, i) => {
+    b.classList.toggle("active", modules[i].id === id);
+  });
+  filteredCards = id === 0 ? [...cards] : cards.filter(c => c.mod === id);
+  cardIdx = 0;
+  showCard();
+}
+
+function showCard() {
+  const c = filteredCards[cardIdx];
+  document.getElementById("cardTerm").textContent = c.term;
+  document.getElementById("cardDef").textContent = c.def;
+  document.getElementById("cardMod").textContent = modules.find(m => m.id === c.mod).name;
+  document.getElementById("cardCounter").textContent = (cardIdx+1) + " / " + filteredCards.length;
+  const fc = document.getElementById("flashcard");
+  fc.classList.remove("flipped");
+}
+
+function flipCard() {
+  document.getElementById("flashcard").classList.toggle("flipped");
+}
+function nextCard() {
+  cardIdx = (cardIdx + 1) % filteredCards.length;
+  showCard();
+}
+function prevCard() {
+  cardIdx = (cardIdx - 1 + filteredCards.length) % filteredCards.length;
+  showCard();
+}
+
+// ================= TEST =================
+function buildTest() {
+  const area = document.getElementById("questionArea");
+  area.innerHTML = "";
+  testQuestions.forEach((q, qi) => {
+    const div = document.createElement("div");
+    div.className = "question-card";
+    div.id = "q" + qi;
+    const modName = modules.find(m => m.id === q.mod)?.name || "Umumiy";
+    div.innerHTML = `
+      <div class="q-num">Savol ${qi+1} / ${testQuestions.length} &nbsp;|&nbsp; ${modName}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options" id="opts${qi}">
+        ${q.opts.map((o,oi) => `<button class="option" onclick="selectAnswer(${qi},${oi})">${String.fromCharCode(65+oi)}. ${o}</button>`).join("")}
+      </div>
+      <div class="explain-box" id="exp${qi}">${q.exp}</div>
+    `;
+    area.appendChild(div);
+  });
+}
+
+function selectAnswer(qi, oi) {
+  if (answers[qi] !== null) return;
+  answers[qi] = oi;
+  const opts = document.querySelectorAll(`#opts${qi} .option`);
+  const correct = testQuestions[qi].ans;
+  opts.forEach((btn, i) => {
+    if (i === correct) btn.classList.add("correct");
+    else if (i === oi && oi !== correct) btn.classList.add("wrong");
+  });
+  document.getElementById("exp" + qi).classList.add("show");
+  
+  const answered = answers.filter(a => a !== null).length;
+  statC = answers.filter((a,i) => a === testQuestions[i].ans).length;
+  statW = answers.filter((a,i) => a !== null && a !== testQuestions[i].ans).length;
+  
+  document.getElementById("statCorrect").textContent = statC;
+  document.getElementById("statWrong").textContent = statW;
+  document.getElementById("statLeft").textContent = testQuestions.length - answered;
+  document.getElementById("progressFill").style.width = (answered / testQuestions.length * 100) + "%";
+}
+
+function resetTest() {
+  answers = new Array(testQuestions.length).fill(null);
+  statC = 0; statW = 0;
+  document.getElementById("statCorrect").textContent = 0;
+  document.getElementById("statWrong").textContent = 0;
+  document.getElementById("statLeft").textContent = testQuestions.length;
+  document.getElementById("progressFill").style.width = "0%";
+  document.getElementById("testView").style.display = "block";
+  document.getElementById("resultView").style.display = "none";
+  buildTest();
+}
+
+function showResult() {
+  const answered = answers.filter(a => a !== null).length;
+  const correct = answers.filter((a,i) => a === testQuestions[i].ans).length;
+  const wrong = answers.filter((a,i) => a !== null && a !== testQuestions[i].ans).length;
+  const pct = Math.round(correct / testQuestions.length * 100);
+  
+  let grade, color, msg;
+  if (pct >= 85) { grade = "A'LO"; color = "#27ae60"; msg = "Mukammal! Imtihonga tayyor! 🏆"; }
+  else if (pct >= 70) { grade = "YAXSHI"; color = "#3498db"; msg = "Yaxshi natija! Kamchiliklar ustida ishlang. 👍"; }
+  else if (pct >= 55) { grade = "QONIQARLI"; color = "#f39c12"; msg = "O'rta natija. Kartalarni qayta o'rganing! 📚"; }
+  else { grade = "KUCHAYTIRISHINGIZ KERAK"; color = "#e74c3c"; msg = "Hali vaqt bor! Ko'proq mashq qiling. 💪"; }
+  
+  document.getElementById("testView").style.display = "none";
+  const rv = document.getElementById("resultView");
+  rv.style.display = "block";
+  rv.innerHTML = `
+    <div class="result-box">
+      <div class="result-circle" style="background:${color}20; color:${color}; border: 3px solid ${color}">
+        ${pct}%
+      </div>
+      <div class="result-score" style="color:${color}">${grade}</div>
+      <div class="result-msg">${msg}</div>
+      <div class="result-breakdown">
+        <div class="rb-card correct"><div class="rb-num">${correct}</div><div class="rb-lbl">✅ To'g'ri</div></div>
+        <div class="rb-card wrong"><div class="rb-num">${wrong}</div><div class="rb-lbl">❌ Noto'g'ri</div></div>
+        <div class="rb-card skip"><div class="rb-num">${testQuestions.length - answered}</div><div class="rb-lbl">⏭ Javobsiz</div></div>
+      </div>
+      <div style="margin-bottom:20px; font-size:14px; color:#666;">
+        Jami ${testQuestions.length} savoldan ${answered} tasiga javob berdingiz.
+      </div>
+      <button class="btn-primary" onclick="resetTest()">🔄 Qayta urinish</button>
+    </div>
+  `;
+}
+
+// ================= GLOSSARY =================
+const glossTerms = [
+  { term:"Algoritm", def:"Vazifani bajarish uchun ko'rsatmalar ketma-ketligi" },
+  { term:"Akkaunt", def:"Email xizmatiga kirish uchun shaxsiy hisob" },
+  { term:"Axborot (Data)", def:"Hech qanday ma'no anglatmaydigan xom raqam va faktlar" },
+  { term:"BMP", def:"Bitmap rasm fayli formati (Windows)" },
+  { term:"Bold", def:"Matnni qalin qilib ko'rsatuvchi format" },
+  { term:"Bulutli xotira", def:"Internet orqali ma'lumotlarni masofada saqlash" },
+  { term:"Caps Lock", def:"Barcha harflarni bosh harf qilib yozuvchi tugma" },
+  { term:"Clipboard", def:"Cut/Copy qilingan elementlarni vaqtincha saqlovchi xotira" },
+  { term:"Debaglash", def:"Dasturlarda xatolarni topish va tuzatish" },
+  { term:"Diagramma", def:"Ma'lumotlarni vizual ko'rsatuvchi grafik" },
+  { term:"Doiraviy diagramma", def:"Butunni ulushlarга bo'lib ko'rsatuvchi aylana grafik" },
+  { term:"Drag and Drop", def:"Ob'ektni sudrab boshqa joyga ko'chirish" },
+  { term:"Double click", def:"Sichqoncha tugmasini ketma-ket ikki marta bosish" },
+  { term:"Email", def:"Elektron pochta — internet orqali yuboriluvchi xabar" },
+  { term:"E-safety", def:"Internetda xavfsiz foydalanish qoidalari" },
+  { term:"Fill vositasi", def:"Yopiq maydoni rang bilan to'ldiruvchi Paint vositasi" },
+  { term:"Gmail", def:"Google'ning bepul email xizmati" },
+  { term:"Grafika", def:"Kompyuterlarda yaratilgan vizual tasvirlar" },
+  { term:"Kanvas", def:"Paint dasturida chizish maydoni" },
+  { term:"Kalit so'z", def:"Qidiruvda ishlatiladigan muhim so'z" },
+  { term:"Kursor", def:"Matn kiritish joyini ko'rsatuvchi miltillovchi belgi" },
+  { term:"Kod bloklar", def:"Scratch dasturida dastur tuzish uchun bloklar" },
+  { term:"Ketma-ketlik", def:"Ko'rsatmalarni belgilangan tartibda bajarish" },
+  { mod:3, term:"Ma'lumot (Information)", def:"Tahlil qilinib ma'no kasb etgan axborot" },
+  { term:"Microsoft Excel", def:"Jadval va diagrammalar uchun dastur" },
+  { term:"Microsoft Paint", def:"Windows'da rasm yaratish va tahrirlash dasturi" },
+  { term:"Microsoft Word", def:"Matnli hujjatlar uchun asosiy dastur" },
+  { term:"Qidiruv tizimi", def:"Internetdan ma'lumot topish xizmati (Google kabi)" },
+  { term:"Scratch", def:"Bloк asosidagi vizual dasturlash tili" },
+  { term:"Sprayt", def:"Scratch dasturida harakatlanuvchi ob'ekt" },
+  { term:"URL", def:"Veb-sahifaning internetdagi noyob manzili" },
+  { term:"Ustunli diagramma", def:"Vertikal ustunli bar grafik" },
+  { term:"Veb-brauzer", def:"Veb-sahifalarni ochib ko'rsatuvchi dastur" },
+  { term:"WWW", def:"World Wide Web — barcha veb-sahifalar tarmog'i" },
+  { term:"@ belgisi", def:"Email manzilida foydalanuvchi va provayдerni ajratuvchi belgi" },
+];
+
+function buildGlossary() {
+  renderGloss(glossTerms);
+}
+
+function renderGloss(arr) {
+  const g = document.getElementById("glossGrid");
+  g.innerHTML = arr.map(t => `
+    <div class="gloss-card">
+      <div class="gloss-term">${t.term}</div>
+      <div class="gloss-def">${t.def}</div>
+    </div>
+  `).join("");
+}
+
+function filterGloss(v) {
+  const q = v.toLowerCase();
+  renderGloss(glossTerms.filter(t => t.term.toLowerCase().includes(q) || t.def.toLowerCase().includes(q)));
+}
+
+// ================= TABS =================
+function showTab(id) {
+  document.querySelectorAll(".content").forEach(c => c.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  event.target.classList.add("active");
+}
+
+// ================= INIT =================
+buildModSelector();
+showCard();
+buildTest();
+buildGlossary();
+</script>
+</body>
+</html>
